@@ -81,9 +81,10 @@ def run() -> int:
                     continue
                 result = orchestrator.execute(module.key, chosen, confirmed=True)
                 success = sum(item["status"] == "success" for item in result["results"])
-                failed = len(result["results"]) - success
-                print(f"\nTerminé : {success} réussi(s), {failed} échec(s).")
-                print(f"Rapport privé : {folders['REPORTS']}")
+                warnings = sum(item["status"] == "warning" for item in result["results"])
+                failed = sum(item["status"] == "failed" for item in result["results"])
+                print(f"\nTerminé : {success} réussi(s), {warnings} avertissement(s), {failed} échec(s).")
+                print(f"Rapport privé : {result.get('report_path', folders['REPORTS'])}")
             except (ValueError, IndexError):
                 print("Action invalide.")
             except UAOError as exc:

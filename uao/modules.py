@@ -3,11 +3,12 @@ from __future__ import annotations
 import json
 import os
 import tempfile
-from dataclasses import asdict, dataclass
+from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 
-from uao.core import UAOError, analyze_source, sha256_file
+from uao.analyzer import analyze_file
+from uao.core import UAOError
 from uao.library import Track
 
 
@@ -25,7 +26,7 @@ class ModuleRegistry:
     def __init__(self):
         self._modules = {
             "analyze": ModuleSpec("analyze", "Analyser", True, True,
-                                   "Analyse technique en lecture seule."),
+                                   "Analyse technique et mesure EBU R128 en lecture seule."),
             "cleaning": ModuleSpec("cleaning", "Nettoyer", False, False,
                                     "Corrections audio sélectionnées.", "Module en développement."),
             "master": ModuleSpec("master", "Mastering", False, False,
@@ -55,7 +56,7 @@ class ModuleRegistry:
 
 
 class Orchestrator:
-    """Minimal safe runner: only the implemented read-only analysis is executable."""
+    """Safe runner: only read-only Analyze is executable in this release."""
     def __init__(self, reports_dir: Path, registry: ModuleRegistry | None = None):
         self.reports_dir = reports_dir
         self.registry = registry or ModuleRegistry()
@@ -78,29 +79,19 @@ class Orchestrator:
             raise UAOError("Aucun moteur d'exécution n'est enregistré pour ce module.")
         results = []
         for track in tracks:
-            path = Path(track.path)
             try:
-                if path.is_symlink() or not path.is_file():
-                    raise UAOError("Source absente ou lien symbolique.")
-                digest_before = sha256_file(path)
-                report = analyze_source(path.parent, recursive=False)
-                item = next((entry for entry in report["files"]
-                             if entry.get("file") == path.name), None)
-                digest_after = sha256_file(path)
-                if digest_before != digest_after:
-                    raise UAOError("Le fichier source a changé pendant l'analyse.")
-                if item is None:
-                    raise UAOError("Fichier non retrouvé pendant l'analyse.")
-                results.append({"track": track.name, "status": "success",
-                                "source_sha256": digest_before, "analysis": item})
+                analysis = analyze_file(Path(track.path))
+                results.append({"track": track.name, "status": analysis["status"],
+                                "warnings": analysis["warnings"],
+                                "source_sha256": analysis["sha256"], "analysis": analysis})
             except Exception as exc:
-                results.append({"track": track.name, "status": "failed",
-                                "error": str(exc)})
+                results.append({"track": track.name, "status": "failed", "error": str(exc)})
 
         payload = {"created_at": datetime.now(timezone.utc).isoformat(),
                    "module": module_key, "plan": plan, "results": results,
                    "read_only": True}
-        self._write_report(payload)
+        report_path = self._write_report(payload)
+        payload["report_path"] = str(report_path)
         return payload
 
     def _write_report(self, payload: dict) -> Path:

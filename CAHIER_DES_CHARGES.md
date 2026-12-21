@@ -213,6 +213,10 @@ UAO is not complete until all required modules work, routine use is possible wit
 
 ## 10. Truthful implementation baseline (2026-12-21)
 
-Implemented: Python package/CLI foundation, basic help/banner, private config and profile validation, source/output validation, read-only inventory, SHA-256, basic WAV properties and file-change detection. Latest user-provided test run: 21 unit tests passed.
+Implemented: Python package/CLI foundation; private configuration/profile validation; source/output separation; read-only library inventory, search and selection; module registry and confirmed orchestrator; private JSON reports; FFprobe metadata adapter; FFmpeg EBU R128 loudness measurement (integrated LUFS, LRA and true peak); WAV standard-library fallback; SHA-256 and source-change detection. The terminal interface remains keyboard-driven.
 
-Not implemented yet: interactive library-first startup, MUSIC/OUTPUT data workflow, contextual menus, full format-aware analysis and loudness, real Cleaning/Master/Enhance, Compare, Metadata/Artwork, Fingerprint, Watermark, Export, history and end-to-end integration.
+Capability fallback: without FFprobe, WAV receives basic metadata and other formats remain hash-only. Without FFmpeg, technical metadata remains available but loudness values are omitted. No audio output is rendered by Analyze.
+
+Not implemented: Cleaning, Mastering, Enhance, Compare, Metadata/Artwork, Fingerprint, Watermark and Export. External-tool behavior must still be validated on the target Termux device.
+
+Baseline before this update: user-confirmed commit `cd75508`, 27 unit tests passed. This update adds 9 analyzer tests; the combined Termux suite must be run before this update is considered fully validated or published.

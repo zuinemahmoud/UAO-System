@@ -24,9 +24,10 @@ Default data folders are outside Git: `~/UAO-DATA/MUSIC/`, `OUTPUT/`, `REFERENCE
 - Basic banner/help and command interface.
 - Private local profile/configuration under `~/.config/uao-system/`.
 - Source/output folder selection and separation checks.
-- Read-only audio inventory and SHA-256.
-- Basic WAV properties using Python standard library.
-- Source-change detection during hashing.
+- Read-only FFprobe metadata adapter for supported audio formats.
+- FFmpeg EBU R128 measurement: integrated LUFS, LRA and true peak when installed.
+- WAV standard-library fallback when FFprobe is absent.
+- SHA-256/source-change checks and private per-track JSON reports (0600).
 
 Advanced foundation commands:
 
@@ -42,7 +43,7 @@ status
 exit
 ```
 
-The current analyzer does not decode every format or measure LUFS/true peak. Cleaning, Mastering, Enhance, Compare, Metadata, Fingerprint, Watermark, Export, interactive library navigation and contextual menus are not yet implemented.
+Format-aware metadata and loudness analysis use optional FFprobe/FFmpeg adapters. Without FFprobe, WAV falls back to the standard library and other formats are hash-only. Without FFmpeg, loudness values are omitted. Real-device Termux integration remains to be validated. Cleaning, Mastering, Enhance, Compare, Metadata, Fingerprint, Watermark and Export are not implemented.
 
 ## Safety
 
@@ -63,4 +64,4 @@ The current analyzer does not decode every format or measure LUFS/true peak. Cle
 
 ## Current status
 
-The foundation is implemented; the complete product is not. The next major implementation milestone is the interactive Music Library + selection + contextual action menu, followed by the full Analyze engine.
+The library, keyboard-driven selection flow, orchestrator and first Analyze engine are implemented. This is not yet a graphical/no-typing interface. Processing modules remain unavailable and the full product is not complete.

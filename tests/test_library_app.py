@@ -56,7 +56,7 @@ class TestLibraryFoundation(unittest.TestCase):
                 runner.execute("analyze", [track])
             result = runner.execute("analyze", [track], confirmed=True)
             reports = list((root / "reports").glob("*.json"))
-            self.assertEqual(result["results"][0]["status"], "success")
+            self.assertIn(result["results"][0]["status"], {"success", "warning"})
             self.assertEqual(len(reports), 1)
             self.assertEqual(reports[0].stat().st_mode & 0o777, 0o600)
 

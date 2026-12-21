@@ -39,10 +39,16 @@
 - [ ] Private history records exact options, tools, hashes and result.
 
 ## D. Analyze
-- [ ] WAV, FLAC, MP3, M4A/AAC, AIFF, OGG and Opus via FFprobe where supported.
+- [x] FFprobe adapter parses container and first audio-stream properties (mocked tests).
+- [x] FFmpeg EBU R128 adapter parses integrated LUFS, LRA and true peak (mocked tests).
+- [x] Missing-tool fallback: WAV standard-library metadata; non-WAV hash-only.
+- [x] Reject symlinks and detect source changes during analysis.
+- [x] Nine analyzer unit tests pass locally with mocked external tools.
+- [ ] Validate real FFprobe/FFmpeg execution on Termux with synthetic files.
+- [ ] WAV, FLAC, MP3, M4A/AAC, AIFF, OGG and Opus via FFprobe on device.
 - [ ] Unknown bit depth remains unknown.
 - [ ] Duration, codec, sample rate, channels and bitrate validated.
-- [ ] LUFS, LRA and true peak measured with FFmpeg EBU R128.
+- [x] LUFS, LRA and true peak adapter implemented with FFmpeg EBU R128; real-device integration pending.
 - [ ] Corrupt audio reported per track.
 - [ ] Missing FFmpeg explains reduced capability without disabling Library.
 - [ ] Read-only guarantee verified by source hash.

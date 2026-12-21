@@ -30,3 +30,18 @@ This log records verified changes and explicit product decisions. Planned work i
 - Foundation includes private configuration/profile validation, source/output validation, read-only inventory, SHA-256, basic WAV inspection and file-change detection.
 - Latest user-provided test run: 21 unit tests passed.
 - This documentation update does not claim that the library UI, DSP modules or complete analysis engine have been implemented.
+
+
+## 2026-12-21 — Universal Analyze engine
+
+### Implemented
+- Optional FFprobe adapter for container and audio-stream metadata.
+- Optional FFmpeg EBU R128 measurement for integrated LUFS, LRA and true peak; output is discarded through the null muxer.
+- Missing-tool fallback, including standard-library WAV inspection and hash-only reporting for other formats without FFprobe.
+- Per-track analysis integrated into the orchestrator and advanced CLI.
+- Source integrity checks and nine mocked analyzer tests.
+
+### Validation boundary
+- Nine new analyzer unit tests passed in the local isolated harness.
+- Combined Termux tests and real FFmpeg/FFprobe integration remain pending.
+- Analyze performs no cleaning, mastering, enhancement, conversion or tagging.

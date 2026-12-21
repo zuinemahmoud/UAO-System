@@ -8,10 +8,11 @@ from pathlib import Path
 
 from uao import __version__
 from uao.core import (
-    CONFIG_DIR, UAOError, analyze_source, load_state, read_private_json,
+    CONFIG_DIR, UAOError, analyze_source, find_audio_files, load_state, read_private_json,
     save_state, select_output, select_source, write_private_json,
 )
 from uao.app import run as run_library_app
+from uao.analyzer import analyze_file, detect_tools
 
 PROFILE = CONFIG_DIR / "profile.json"
 PROFILE_FIELDS = ("artist", "studio", "country", "rights_holder", "copyright",
@@ -20,7 +21,7 @@ COMMANDS = {
     "setup": "Configure the private user and studio profile.",
     "select": "Select the original audio folder: select PATH",
     "output": "Select a separate destination folder: output PATH",
-    "analyze": "Read-only audio inventory and SHA-256: analyze [--recursive]",
+    "analyze": "Read-only FFprobe/FFmpeg analysis: analyze [--recursive]",
     "cleaning": "Audio cleaning module (not integrated yet).",
     "master": "Mastering module (not integrated yet).",
     "enhance": "Enhancement module (not integrated yet).",
@@ -84,7 +85,10 @@ def setup():
 def status():
     state = load_state()
     print(f"Version: {__version__}\nSource: {state.get('source', 'not selected')}\nOutput: {state.get('output', 'not selected')}")
+    tools = detect_tools()
     print("Music Library: available | Analyze: available | Other modules: planned")
+    print("FFprobe: " + ("available" if tools["ffprobe"]["available"] else "missing (reduced analysis)"))
+    print("FFmpeg: " + ("available" if tools["ffmpeg"]["available"] else "missing (no LUFS/LRA/true peak)"))
 
 
 def command_analyze(arguments):
@@ -101,7 +105,16 @@ def command_analyze(arguments):
         raise UAOError("Source ou destination introuvable.")
     from uao.core import validate_separation
     validate_separation(source.resolve(), output.resolve())
-    report = analyze_source(source.resolve(), recursive=recursive)
+    files = find_audio_files(source.resolve(), recursive=recursive)
+    results = []
+    for path in files:
+        try:
+            results.append(analyze_file(path))
+        except Exception as exc:
+            results.append({"file": path.name, "status": "failed", "error": str(exc)})
+    report = {"source": str(source.resolve()), "recursive": recursive,
+              "audio_files_found": len(files), "files": results, "read_only": True,
+              "capabilities": detect_tools()}
     print(json.dumps(report, ensure_ascii=False, indent=2))
 
 
