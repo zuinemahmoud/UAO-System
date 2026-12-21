@@ -1,48 +1,66 @@
 # UAO System
 ### Universal Audio Engine
 
-UAO System is an independent, international, modular audio application for
-artists, producers, studios and labels. MFTH is a technical reference only;
-the MFTH project remains separate and untouched.
+UAO System is a local-first, modular audio application for artists, producers, studios and labels. Its primary experience is selection-based: open the music library, select a track, choose an action and let the selected module do the work.
 
-## First launch
-    python -m uao.cli
-    python -m uao.cli setup
+MFTH is a separate technical reference. UAO does not impose MFTH identity, legal metadata, credentials or DSP settings.
 
-After installation with `pip install -e .`, use `uao`.
+## Target workflow
 
-## Working commands
-    help
-    setup
-    select "/path/to/originals"
-    output "/path/to/exports"
-    analyze
-    analyze --recursive
-    status
-    exit
+1. Start UAO and open the configured Music Library.
+2. Search or browse tracks in `~/UAO-DATA/MUSIC/`.
+3. Select one or more tracks.
+4. Choose Analyze, Clean, Master, Enhance, Compare, Metadata, Fingerprint, Watermark or Export.
+5. Review and confirm the operation.
+6. UAO processes into a separate output location, verifies the result and records a private report.
 
-`select` stores the source folder locally. `output` creates and stores a
-separate destination. Source and output cannot be identical or nested. Destination paths are validated before directory creation, so a rejected path cannot create folders inside the originals.
+Default data folders are outside Git: `~/UAO-DATA/MUSIC/`, `OUTPUT/`, `REFERENCES/`, `REPORTS/`, `TEMP/`.
 
-`analyze` inventories supported audio files and calculates SHA-256 hashes.
-For WAV files it also reads basic PCM properties. Other formats are inventoried
-and hashed, but are not yet decoded technically. UAO checks file metadata before
-and after reading; if a file changes during analysis, its hash is rejected.
-Analysis is read-only. Recursive scanning is opt-in.
+**Important:** the current code does not yet implement the full library-first workflow. These folders and menus are the approved product design, not a claim of current functionality.
 
-## Not integrated yet
-    cleaning, master, enhance, compare, fingerprint,
-    watermark, tags, full edit, report
+## Current working foundation
 
-These commands are deliberately inactive. UAO does not claim to master,
-clean or modify audio in this version.
+- Python 3.10+ package and CLI entry point.
+- Basic banner/help and command interface.
+- Private local profile/configuration under `~/.config/uao-system/`.
+- Source/output folder selection and separation checks.
+- Read-only audio inventory and SHA-256.
+- Basic WAV properties using Python standard library.
+- Source-change detection during hashing.
+
+Advanced foundation commands:
+
+```text
+python -m uao.cli
+python -m uao.cli setup
+help
+select "/path/to/originals"
+output "/path/to/exports"
+analyze
+analyze --recursive
+status
+exit
+```
+
+The current analyzer does not decode every format or measure LUFS/true peak. Cleaning, Mastering, Enhance, Compare, Metadata, Fingerprint, Watermark, Export, interactive library navigation and contextual menus are not yet implemented.
 
 ## Safety
-- Original audio is never overwritten by the current modules.
+
+- Original audio is never overwritten.
+- Source and output folders cannot be identical or nested.
 - Analysis is read-only.
-- Source and output folders must be separate.
-- Local profile and path state are stored under `~/.config/uao-system`.
-- Private configuration files use restrictive permissions and atomic writes.
+- Profiles and path state remain private and local.
+- Audio, keys, tokens, fingerprints and private reports are not committed.
 - Development tests use synthetic audio only.
-- Private profiles, keys, audio and production reports stay outside Git.
-- Lightweight Python implementation; no external runtime dependencies.
+- Each track must fail independently without blocking the rest of a batch.
+
+## Documentation
+
+- `CAHIER_DES_CHARGES.md` — product requirements and MFTH migration policy.
+- `ARCHITECTURE.md` — layers, module contracts, user flow and job lifecycle.
+- `PLAN_DE_TEST.md` — verification checklist and release gate.
+- `CHANGELOG.md` — verified decision and implementation history.
+
+## Current status
+
+The foundation is implemented; the complete product is not. The next major implementation milestone is the interactive Music Library + selection + contextual action menu, followed by the full Analyze engine.

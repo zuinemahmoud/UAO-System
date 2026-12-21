@@ -1,0 +1,32 @@
+# UAO SYSTEM — CHANGELOG
+
+This log records verified changes and explicit product decisions. Planned work is not recorded as completed.
+
+## 2026-12-21 — Product design consolidation
+
+### Decisions
+- Primary workflow: launch -> Music Library -> search/select track(s) -> contextual action menu -> confirm -> execute -> verify/report.
+- Default user data root: `~/UAO-DATA/`, outside Git, with MUSIC, OUTPUT, REFERENCES, REPORTS and TEMP.
+- Routine usage must not require command typing; CLI commands remain an advanced option.
+- One orchestrated application with independent modules and shared safety services.
+- Original audio remains immutable; outputs are separate, collision-safe and verified.
+- Cleaning, Mastering and Enhance are distinct.
+- MFTH remains a separate project and technical reference, not UAO identity or a universal preset.
+
+### MFTH source inspection
+- Inspected the public MFTH README and historical V7.6/V10 source.
+- Recorded reusable patterns: FFprobe, FFmpeg EBU R128, SHA-256 source identity, iterative loudness/true-peak validation, FLAC 24-bit/48 kHz and MP3 320 kbps export options, Chromaprint, watermark verification, metadata read-back, artwork matching, unique IDs, registries and per-track failure isolation.
+- Recorded MFTH-only elements that must not migrate as universal defaults: artist/studio identity, Made in Morocco signature, keys, payload construction, private registries, fixed legal tags and folder conventions.
+- Historical DSP chains differ materially between versions; they remain separate opt-in references pending individual audit.
+- No MFTH repository files or user audio were modified.
+
+### Documentation
+- Consolidated product requirements and truthful implementation status in `CAHIER_DES_CHARGES.md`.
+- Added `ARCHITECTURE.md` with module boundaries, request/result model, library layout, orchestration and job lifecycle.
+- Expanded `PLAN_DE_TEST.md` with library, orchestrator, module and release tests.
+- Updated `README.md` to distinguish target workflow from current implementation.
+
+### Verified baseline before this documentation update
+- Foundation includes private configuration/profile validation, source/output validation, read-only inventory, SHA-256, basic WAV inspection and file-change detection.
+- Latest user-provided test run: 21 unit tests passed.
+- This documentation update does not claim that the library UI, DSP modules or complete analysis engine have been implemented.
