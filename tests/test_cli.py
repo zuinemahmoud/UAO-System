@@ -95,7 +95,7 @@ class TestUAOFoundation(unittest.TestCase):
     def test_profile_rejects_null_characters(self):
         from uao.cli import _validate_profile
         with self.assertRaises(UAOError):
-            _validate_profile({"artist": "Artist\\x00Name"})
+            _validate_profile({"artist": "Artist\x00Name"})
 
     def test_source_and_output_must_be_separate(self):
         with tempfile.TemporaryDirectory() as temp:

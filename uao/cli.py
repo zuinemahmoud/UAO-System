@@ -33,7 +33,7 @@ def _validate_profile(data):
             raise UAOError(f"Le champ {key} doit être du texte.")
         if len(value) > 500:
             raise UAOError(f"Le champ {key} dépasse 500 caractères.")
-        if "\\x00" in value:
+        if "\x00" in value:
             raise UAOError(f"Caractère interdit dans le champ {key}.")
     return data
 
