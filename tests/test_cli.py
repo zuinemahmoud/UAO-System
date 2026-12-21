@@ -72,6 +72,31 @@ class TestUAOFoundation(unittest.TestCase):
                 load_state()
                 self.assertEqual(state_file.stat().st_mode & 0o777, 0o600)
 
+    def test_profile_accepts_known_text_fields(self):
+        from uao.cli import _validate_profile
+        profile = {"artist": "Artist", "studio": "Studio"}
+        self.assertEqual(_validate_profile(profile), profile)
+
+    def test_profile_rejects_unknown_fields(self):
+        from uao.cli import _validate_profile
+        with self.assertRaises(UAOError):
+            _validate_profile({"artist": "Artist", "token": "secret"})
+
+    def test_profile_rejects_non_text_values(self):
+        from uao.cli import _validate_profile
+        with self.assertRaises(UAOError):
+            _validate_profile({"artist": 123})
+
+    def test_profile_rejects_values_over_500_characters(self):
+        from uao.cli import _validate_profile
+        with self.assertRaises(UAOError):
+            _validate_profile({"artist": "A" * 501})
+
+    def test_profile_rejects_null_characters(self):
+        from uao.cli import _validate_profile
+        with self.assertRaises(UAOError):
+            _validate_profile({"artist": "Artist\\x00Name"})
+
     def test_source_and_output_must_be_separate(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)

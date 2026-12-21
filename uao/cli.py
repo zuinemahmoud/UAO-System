@@ -15,6 +15,28 @@ from uao.core import (
 
 PROFILE = CONFIG_DIR / "profile.json"
 
+
+PROFILE_FIELDS = (
+    "artist", "studio", "country", "rights_holder", "copyright",
+    "metadata_preferences", "processing_preferences",
+)
+
+
+def _validate_profile(data):
+    if not isinstance(data, dict):
+        raise UAOError("Profil utilisateur invalide.")
+    unknown = set(data) - set(PROFILE_FIELDS)
+    if unknown:
+        raise UAOError("Champ(s) de profil non autorisé(s): " + ", ".join(sorted(unknown)))
+    for key, value in data.items():
+        if not isinstance(value, str):
+            raise UAOError(f"Le champ {key} doit être du texte.")
+        if len(value) > 500:
+            raise UAOError(f"Le champ {key} dépasse 500 caractères.")
+        if "\\x00" in value:
+            raise UAOError(f"Caractère interdit dans le champ {key}.")
+    return data
+
 COMMANDS = {
     "setup": "Configure the private user and studio profile.",
     "select": "Select the original audio folder: select PATH",
@@ -74,13 +96,13 @@ def setup():
         "metadata_preferences": "Metadata preferences",
         "processing_preferences": "Processing preferences",
     }
-    old = read_private_json(PROFILE)
+    old = _validate_profile(read_private_json(PROFILE))
     data = {}
     for key, label in fields.items():
         current = old.get(key, "")
         answer = input(f"{label} [{current}]: ").strip()
         data[key] = answer if answer else current
-    write_private_json(PROFILE, data)
+    write_private_json(PROFILE, _validate_profile(data))
     print(paint("  [OK] Profile saved privately on this device.\n", "1;32"))
 
 

@@ -22,7 +22,7 @@
 - [x] Reject malformed JSON configuration objects.
 
 ## Remaining
-- [ ] Validate setup against malformed and hostile local configuration.
+- [x] Validate setup profile fields, types, length limits and forbidden characters.
 - [ ] Add format-specific technical analysis for FLAC, MP3, M4A and OGG.
 - [ ] Add compare module.
 - [ ] Design and approve cleaning and mastering DSP separately.
