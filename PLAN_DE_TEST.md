@@ -16,7 +16,12 @@
 - [x] Distinguish WAV technical analysis from hash-only formats.
 - [x] Report WAV PCM compression and theoretical bitrate.
 
-- [x] Reject symbolic links and non-regular private configuration files.\n- [x] Restrict private configuration permissions to owner-only.\n- [x] Validate stored source/output path types and absolute paths.\n- [x] Reject malformed JSON configuration objects.\n\n## Remaining
+- [x] Reject symbolic links and non-regular private configuration files.
+- [x] Restrict private configuration permissions to owner-only.
+- [x] Validate stored source/output path types and absolute paths.
+- [x] Reject malformed JSON configuration objects.
+
+## Remaining
 - [ ] Validate setup against malformed and hostile local configuration.
 - [ ] Add format-specific technical analysis for FLAC, MP3, M4A and OGG.
 - [ ] Add compare module.

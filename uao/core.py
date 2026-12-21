@@ -78,7 +78,7 @@ def write_private_json(path: Path, data: dict) -> None:
         raise UAOError("Les données de configuration doivent être un objet JSON.")
 
     try:
-        payload = json.dumps(data, ensure_ascii=False, indent=2) + "\\n"
+        payload = json.dumps(data, ensure_ascii=False, indent=2) + "\n"
     except (TypeError, ValueError) as exc:
         raise UAOError(f"Données de configuration invalides: {exc}") from exc
 
@@ -114,7 +114,7 @@ def _validate_state(state: dict) -> dict:
         if not isinstance(value, str) or not value.strip():
             raise UAOError(f"Chemin {key} invalide dans la configuration.")
         candidate = Path(value)
-        if not candidate.is_absolute() or "\\x00" in value:
+        if not candidate.is_absolute() or "\x00" in value:
             raise UAOError(f"Le chemin {key} doit être absolu et valide.")
     return state
 
