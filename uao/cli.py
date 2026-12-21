@@ -8,11 +8,12 @@ from pathlib import Path
 
 from uao import __version__
 from uao.core import (
-    CONFIG_DIR, UAOError, analyze_source, find_audio_files, load_state, read_private_json,
+    CONFIG_DIR, UAOError, find_audio_files, load_state, read_private_json,
     save_state, select_output, select_source, write_private_json,
 )
 from uao.app import run as run_library_app
 from uao.analyzer import analyze_file, detect_tools
+from uao.compare import compare_files
 
 PROFILE = CONFIG_DIR / "profile.json"
 PROFILE_FIELDS = ("artist", "studio", "country", "rights_holder", "copyright",
@@ -25,7 +26,7 @@ COMMANDS = {
     "cleaning": "Audio cleaning module (not integrated yet).",
     "master": "Mastering module (not integrated yet).",
     "enhance": "Enhancement module (not integrated yet).",
-    "compare": "Read-only comparison (not integrated yet).",
+    "compare": "Read-only comparison: compare REFERENCE_PATH CANDIDATE_PATH",
     "fingerprint": "Acoustic fingerprints (not integrated yet).",
     "watermark": "Watermark tools (not integrated yet).",
     "tags": "Metadata tools (not integrated yet).",
@@ -86,7 +87,7 @@ def status():
     state = load_state()
     print(f"Version: {__version__}\nSource: {state.get('source', 'not selected')}\nOutput: {state.get('output', 'not selected')}")
     tools = detect_tools()
-    print("Music Library: available | Analyze: available | Other modules: planned")
+    print("Music Library: available | Analyze: available | Compare: available | Other modules: planned")
     print("FFprobe: " + ("available" if tools["ffprobe"]["available"] else "missing (reduced analysis)"))
     print("FFmpeg: " + ("available" if tools["ffmpeg"]["available"] else "missing (no LUFS/LRA/true peak)"))
 
@@ -118,6 +119,13 @@ def command_analyze(arguments):
     print(json.dumps(report, ensure_ascii=False, indent=2))
 
 
+def command_compare(arguments):
+    if len(arguments) != 2:
+        raise UAOError("Usage: compare REFERENCE_PATH CANDIDATE_PATH")
+    result = compare_files(Path(arguments[0]), Path(arguments[1]))
+    print(json.dumps(result, ensure_ascii=False, indent=2))
+
+
 def dispatch(line):
     try:
         parts = shlex.split(line)
@@ -139,6 +147,8 @@ def dispatch(line):
         print(f"Destination sélectionnée : {select_output(arguments[0])}")
     elif command == "analyze":
         command_analyze(arguments)
+    elif command == "compare":
+        command_compare(arguments)
     elif command in ("exit", "quit"):
         return False
     elif command in COMMANDS:

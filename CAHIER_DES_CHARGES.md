@@ -136,7 +136,7 @@ Separate creative/technical module, not a synonym for Cleaning or Mastering. Eve
 
 ### 5.6 Compare
 
-Read-only comparison of original, output and/or reference: loudness, true peak, LRA, duration, sample rate, channels, codec and waveform/spectral differences where available. A/B listening must be level-matched when playback exists. Do not invent a single quality score.
+Read-only comparison of exactly two selected files, in reference-then-candidate order. The current implementation compares available duration, sample rate, channels, bit depth, bitrate, integrated LUFS, LRA, true peak, container, codec, channel layout and sample format; it also reports SHA-256 identity. Numeric deltas are candidate minus reference. Missing values remain null and generate warnings. No waveform/spectral analysis, A/B playback or subjective quality score is claimed.
 
 ### 5.7 Metadata and artwork
 
@@ -217,6 +217,8 @@ Implemented: Python package/CLI foundation; private configuration/profile valida
 
 Capability fallback: without FFprobe, WAV receives basic metadata and other formats remain hash-only. Without FFmpeg, technical metadata remains available but loudness values are omitted. No audio output is rendered by Analyze.
 
-Not implemented: Cleaning, Mastering, Enhance, Compare, Metadata/Artwork, Fingerprint, Watermark and Export. External-tool behavior must still be validated on the target Termux device.
+Implemented after the Analyze baseline: Compare is available for exactly two files in reference-then-candidate order. It reports available technical and EBU R128 deltas, format differences, SHA-256 identity and missing-measurement warnings. It is read-only and does not calculate a subjective quality score.
+
+Not implemented: Cleaning, Mastering, Enhance, Metadata/Artwork, Fingerprint, Watermark and Export. External-tool behavior must still be validated on the target Termux device.
 
 Baseline before this update: user-confirmed commit `cd75508`, 27 unit tests passed. This update adds 9 analyzer tests; the combined Termux suite must be run before this update is considered fully validated or published.

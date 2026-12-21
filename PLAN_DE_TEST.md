@@ -76,9 +76,11 @@
 ## G. Enhance and Compare
 - [ ] Enhance effects independent and opt-in.
 - [ ] Enhance does not silently duplicate Cleaning/Mastering.
-- [ ] Compare reports technical deltas.
-- [ ] A/B listening level-matched where available.
-- [ ] No invented quality score.
+- [x] Compare requires exactly two distinct files and defines reference/candidate order.
+- [x] Compare reports available technical and EBU R128 deltas plus SHA-256 identity.
+- [x] Compare remains read-only and does not invent a quality score.
+- [ ] Validate Compare with real FFprobe/FFmpeg files on Termux.
+- [ ] A/B listening level-matched when playback is implemented.
 
 ## H. Metadata, artwork, fingerprint, watermark
 - [ ] Metadata preview before write; unselected tags preserved.

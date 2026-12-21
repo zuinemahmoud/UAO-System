@@ -45,3 +45,17 @@ This log records verified changes and explicit product decisions. Planned work i
 - Nine new analyzer unit tests passed in the local isolated harness.
 - Combined Termux tests and real FFmpeg/FFprobe integration remain pending.
 - Analyze performs no cleaning, mastering, enhancement, conversion or tagging.
+
+
+## 2026-12-21 — Read-only Compare module
+
+### Implemented
+- Enabled Compare for exactly two selected files: reference first, candidate second.
+- Reports available technical-property, EBU R128 and SHA-256 differences; numeric deltas are candidate minus reference.
+- Missing values remain unknown and produce warnings; no subjective quality score is generated.
+- Integrated Compare into the library orchestrator and advanced CLI.
+- Comparison reports use private atomic JSON output with mode 0600.
+
+### Validation boundary
+- Added four synthetic/mock-based comparison tests.
+- Real FFprobe/FFmpeg comparison on the target Termux device remains to be validated.

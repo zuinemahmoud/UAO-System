@@ -34,9 +34,10 @@ class TestLibraryFoundation(unittest.TestCase):
             root = Path(temp); self.make_wav(root / "Ambient.wav"); self.make_wav(root / "Drums.wav")
             self.assertEqual([t.name for t in search_tracks(scan_library(root), "ambient")], ["Ambient.wav"])
 
-    def test_registry_exposes_only_analysis_as_available(self):
+    def test_registry_exposes_analyze_and_compare_as_available(self):
         registry = ModuleRegistry()
         self.assertTrue(registry.get("analyze").available)
+        self.assertTrue(registry.get("compare").available)
         self.assertFalse(registry.get("master").available)
 
     def test_unavailable_module_is_rejected_before_execution(self):

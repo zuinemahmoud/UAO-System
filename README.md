@@ -25,6 +25,7 @@ Default data folders are outside Git: `~/UAO-DATA/MUSIC/`, `OUTPUT/`, `REFERENCE
 - Private local profile/configuration under `~/.config/uao-system/`.
 - Source/output folder selection and separation checks.
 - Read-only FFprobe metadata adapter for supported audio formats.
+- Read-only Compare module for exactly two selected files; reports candidate-minus-reference deltas and never renders or changes audio.
 - FFmpeg EBU R128 measurement: integrated LUFS, LRA and true peak when installed.
 - WAV standard-library fallback when FFprobe is absent.
 - SHA-256/source-change checks and private per-track JSON reports (0600).
@@ -43,7 +44,7 @@ status
 exit
 ```
 
-Format-aware metadata and loudness analysis use optional FFprobe/FFmpeg adapters. Without FFprobe, WAV falls back to the standard library and other formats are hash-only. Without FFmpeg, loudness values are omitted. Real-device Termux integration remains to be validated. Cleaning, Mastering, Enhance, Compare, Metadata, Fingerprint, Watermark and Export are not implemented.
+Format-aware metadata and loudness analysis use optional FFprobe/FFmpeg adapters. Without FFprobe, WAV falls back to the standard library and other formats are hash-only. Without FFmpeg, loudness values are omitted. Real-device Termux integration remains to be validated. Compare is now available as a read-only two-file comparison (technical properties, EBU R128 measurements and SHA-256 identity). Cleaning, Mastering, Enhance, Metadata, Fingerprint, Watermark and Export are not implemented.
 
 ## Safety
 

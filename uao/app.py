@@ -33,7 +33,6 @@ def run() -> int:
 
         registry = ModuleRegistry()
         orchestrator = Orchestrator(folders["REPORTS"], registry)
-        selected: dict[str, object] = {}
         while True:
             query = input("\nRecherche (Entrée = tout, q = quitter) : ").strip()
             if query.lower() == "q":
@@ -75,6 +74,12 @@ def run() -> int:
                 plan = orchestrator.plan(module.key, chosen)
                 print("\nPLAN À CONFIRMER")
                 print(f"Action : {plan['label']} | Morceaux : {plan['track_count']}")
+                if module.key == "compare":
+                    print(f"Référence (fichier 1) : {chosen[0].name}")
+                    print(f"Fichier comparé (fichier 2) : {chosen[1].name}")
+                    print("Les écarts seront calculés : fichier 2 moins fichier 1.")
+                else:
+                    print("Fichiers : " + ", ".join(track.name for track in chosen))
                 print("Mode : lecture seule" if plan["read_only"] else "Mode : écriture")
                 if _read_choice("Confirmer ? (o/n) : ", {"o", "n"}) != "o":
                     print("Opération annulée.")
