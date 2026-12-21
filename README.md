@@ -1,42 +1,46 @@
 # UAO System
 ### Universal Audio Engine
 
-UAO System is an independent, international, modular audio-processing
-application designed for artists, producers, studios and labels.
-
-The existing MFTH Audio Engine is the technical reference for a gradual,
-controlled migration. The MFTH project remains separate and untouched.
+UAO System is an independent, international, modular audio application for
+artists, producers, studios and labels. MFTH is a technical reference only;
+the MFTH project remains separate and untouched.
 
 ## First launch
-    uao
-    uao setup
+    python -m uao.cli
+    python -m uao.cli setup
 
-## Commands
+After installation with `pip install -e .`, use `uao`.
+
+## Working commands
     help
     setup
-    select
-    output
+    select "/path/to/originals"
+    output "/path/to/exports"
     analyze
-    cleaning
-    master
-    enhance
-    compare
-    fingerprint
-    watermark
-    tags
-    full edit
-    report
+    analyze --recursive
     status
     exit
 
-The audio-processing modules are not yet integrated in this initial scaffold.
-No mastering or modification of audio is performed by this version.
+`select` stores the source folder locally. `output` creates and stores a
+separate destination. Source and output cannot be identical or nested.
 
-## Principles
-- Original audio files are never overwritten.
-- Output is kept separate from source.
-- Existing outputs are detected before processing.
-- Optional modules run only when selected.
+`analyze` inventories supported audio files, calculates SHA-256 hashes and
+reads basic WAV properties. It is read-only and does not create or alter
+audio files. Recursive scanning is opt-in.
+
+## Not integrated yet
+    cleaning, master, enhance, compare, fingerprint,
+    watermark, tags, full edit, report
+
+These commands are deliberately inactive. UAO does not claim to master,
+clean or modify audio in this version.
+
+## Safety
+- Original audio is never overwritten by the current modules.
+- Analysis is read-only.
+- Source and output folders must be separate.
+- Local profile and path state are stored under `~/.config/uao-system`.
+- Private configuration files use restrictive permissions and atomic writes.
 - Development tests use synthetic audio only.
 - Private profiles, keys, audio and production reports stay outside Git.
-- Lightweight, interactive, colourful ASCII terminal interface.
+- Lightweight Python implementation; no external runtime dependencies.

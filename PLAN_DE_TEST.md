@@ -1,31 +1,26 @@
-# UAO SYSTEM — PLAN DE TEST
+# UAO SYSTEM — TEST PLAN
 
-## Initial scaffold
-- [ ] Application starts.
-- [ ] Help lists all planned commands.
-- [ ] Interactive shell exits cleanly.
-- [ ] ASCII interface works in Termux.
-- [ ] Colour fallback works.
+## Foundation 0.2
+- [x] Command inventory and help.
+- [x] Private local configuration with atomic writes.
+- [x] Source and output folder selection.
+- [x] Reject identical or nested source/output folders.
+- [x] Read-only audio inventory.
+- [x] SHA-256 calculation.
+- [x] Basic WAV properties via Python standard library.
+- [x] Optional recursive scan.
+- [x] Synthetic WAV test confirms source bytes remain unchanged.
 
-## Setup
-- [ ] First-run setup collects user-provided information.
-- [ ] Empty or unknown legal fields remain unset.
-- [ ] Profile is stored locally and privately.
-- [ ] Profile is excluded from Git.
-
-## Folder safety
-- [ ] Source and output folders are independent.
-- [ ] Original files remain byte-identical.
-- [ ] Existing outputs are never silently overwritten.
-
-## Audio modules
-- [ ] Analyze and compare are read-only.
-- [ ] Cleaning is optional.
-- [ ] Master follows the approved DSP reference.
-- [ ] Enhance uses only approved processing.
-- [ ] Fingerprint, watermark and tags are independently selectable.
-- [ ] Tests use synthetic audio only.
+## Remaining
+- [ ] Validate setup against malformed and hostile local configuration.
+- [ ] Add format-specific technical analysis for FLAC, MP3, M4A and OGG.
+- [ ] Add compare module.
+- [ ] Design and approve cleaning and mastering DSP separately.
+- [ ] Add real processing only after collision, integrity and failure tests.
+- [ ] Add fingerprint, watermark and metadata modules independently.
+- [ ] Add private reports and explicit public-safe diagnostics.
 
 ## Publication
 - [ ] No secrets, keys, audio or private reports in Git.
-- [ ] Documentation is synchronized with implementation.
+- [ ] Documentation synchronized with implementation.
+- [ ] Tests pass before publication.

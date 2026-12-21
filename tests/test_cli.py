@@ -1,18 +1,83 @@
+import tempfile
 import unittest
-from uao.cli import COMMANDS
+import wave
+from pathlib import Path
 
-class TestUAOCommands(unittest.TestCase):
-    def test_all_planned_commands_are_documented(self):
+from uao.cli import COMMANDS
+from uao.core import (
+    UAOError, analyze_source, find_audio_files, validate_separation,
+)
+
+
+class TestUAOFoundation(unittest.TestCase):
+    def test_planned_commands_are_documented(self):
         expected = {
             "setup", "select", "output", "analyze", "cleaning",
             "master", "enhance", "compare", "fingerprint",
-            "watermark", "tags", "full edit", "report",
-            "status", "exit"
+            "watermark", "tags", "full edit", "report", "status", "exit",
         }
         self.assertTrue(expected.issubset(COMMANDS))
 
-    def test_help_command_exists(self):
-        self.assertTrue(COMMANDS)
+    def test_help_commands_exist(self):
+        self.assertIn("analyze", COMMANDS)
+        self.assertIn("select", COMMANDS)
+        self.assertIn("output", COMMANDS)
+
+    def test_source_and_output_must_be_separate(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            source = root / "source"
+            nested = source / "output"
+            source.mkdir()
+            nested.mkdir()
+            with self.assertRaises(UAOError):
+                validate_separation(source, nested)
+
+    def test_separate_folders_are_accepted(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            source = root / "source"
+            output = root / "output"
+            source.mkdir()
+            output.mkdir()
+            validate_separation(source, output)
+
+    def test_analysis_reads_synthetic_wav_without_modifying_it(self):
+        with tempfile.TemporaryDirectory() as temp:
+            source = Path(temp)
+            audio = source / "test.wav"
+            with wave.open(str(audio), "wb") as wav:
+                wav.setnchannels(2)
+                wav.setsampwidth(2)
+                wav.setframerate(44100)
+                wav.writeframes(b"\x00\x00\x00\x00" * 4410)
+
+            before = audio.read_bytes()
+            result = analyze_source(source)
+            after = audio.read_bytes()
+
+            self.assertEqual(before, after)
+            self.assertTrue(result["read_only"])
+            self.assertEqual(result["audio_files_found"], 1)
+            self.assertEqual(result["files"][0]["wav"]["sample_rate"], 44100)
+            self.assertEqual(len(result["files"][0]["sha256"]), 64)
+
+    def test_recursive_scan_is_optional(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            nested = root / "nested"
+            nested.mkdir()
+            (root / "top.mp3").write_bytes(b"synthetic")
+            (nested / "inside.mp3").write_bytes(b"synthetic")
+            self.assertEqual(len(find_audio_files(root)), 1)
+            self.assertEqual(len(find_audio_files(root, recursive=True)), 2)
+
+    def test_non_audio_files_are_ignored(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root / "notes.txt").write_text("not audio")
+            self.assertEqual(analyze_source(root)["audio_files_found"], 0)
+
 
 if __name__ == "__main__":
     unittest.main()
