@@ -19,22 +19,48 @@ class UAOError(Exception):
     """Expected, user-facing UAO error."""
 
 
+def _validate_config_path(path: Path) -> None:
+    if path.parent != CONFIG_DIR or path.name not in {"state.json", "profile.json"}:
+        raise UAOError("Chemin de configuration non autorisé.")
+
+
 def ensure_private_config() -> None:
-    if CONFIG_DIR.is_symlink():
-        raise UAOError("Le dossier de configuration est un lien symbolique.")
-    CONFIG_DIR.mkdir(parents=True, exist_ok=True)
-    if not CONFIG_DIR.is_dir():
-        raise UAOError("Le dossier de configuration est invalide.")
-    os.chmod(CONFIG_DIR, 0o700)
+    if CONFIG_DIR.parent.is_symlink() or CONFIG_DIR.is_symlink():
+        raise UAOError("Lien symbolique interdit dans le chemin de configuration.")
+    try:
+        CONFIG_DIR.mkdir(parents=True, exist_ok=True, mode=0o700)
+        info = CONFIG_DIR.lstat()
+        if not stat.S_ISDIR(info.st_mode):
+            raise UAOError("Le chemin de configuration n'est pas un dossier.")
+        if hasattr(os, "getuid") and info.st_uid != os.getuid():
+            raise UAOError("Le dossier de configuration n'appartient pas à cet utilisateur.")
+        os.chmod(CONFIG_DIR, 0o700)
+    except OSError as exc:
+        raise UAOError(f"Configuration privée inaccessible: {exc}") from exc
 
 
 def read_private_json(path: Path, default: dict | None = None) -> dict:
     ensure_private_config()
+    _validate_config_path(path)
     if path.is_symlink():
         raise UAOError(f"Fichier de configuration symbolique refusé: {path.name}")
-    if not path.exists():
-        return default or {}
     try:
+        info = path.lstat()
+    except FileNotFoundError:
+        return default or {}
+    except OSError as exc:
+        raise UAOError(f"Configuration inaccessible ({path.name}): {exc}") from exc
+
+    if not stat.S_ISREG(info.st_mode):
+        raise UAOError(f"Fichier de configuration invalide: {path.name}")
+    if hasattr(os, "getuid") and info.st_uid != os.getuid():
+        raise UAOError(f"Propriétaire de configuration incorrect: {path.name}")
+    if info.st_size > 1024 * 1024:
+        raise UAOError(f"Fichier de configuration trop volumineux: {path.name}")
+
+    try:
+        if stat.S_IMODE(info.st_mode) & 0o077:
+            os.chmod(path, 0o600)
         data = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, ValueError) as exc:
         raise UAOError(f"Configuration illisible ({path.name}): {exc}") from exc
@@ -45,19 +71,31 @@ def read_private_json(path: Path, default: dict | None = None) -> dict:
 
 def write_private_json(path: Path, data: dict) -> None:
     ensure_private_config()
+    _validate_config_path(path)
     if path.is_symlink():
         raise UAOError(f"Écriture refusée sur un lien symbolique: {path.name}")
+    if not isinstance(data, dict):
+        raise UAOError("Les données de configuration doivent être un objet JSON.")
+
+    try:
+        payload = json.dumps(data, ensure_ascii=False, indent=2) + "\\n"
+    except (TypeError, ValueError) as exc:
+        raise UAOError(f"Données de configuration invalides: {exc}") from exc
 
     fd, temporary = tempfile.mkstemp(prefix=".uao-", dir=str(CONFIG_DIR))
     try:
         os.fchmod(fd, 0o600)
         with os.fdopen(fd, "w", encoding="utf-8") as stream:
-            json.dump(data, stream, ensure_ascii=False, indent=2)
-            stream.write("\n")
+            stream.write(payload)
             stream.flush()
             os.fsync(stream.fileno())
         os.replace(temporary, path)
         os.chmod(path, 0o600)
+        directory_fd = os.open(CONFIG_DIR, os.O_RDONLY)
+        try:
+            os.fsync(directory_fd)
+        finally:
+            os.close(directory_fd)
     except Exception:
         try:
             os.unlink(temporary)
@@ -66,12 +104,27 @@ def write_private_json(path: Path, data: dict) -> None:
         raise
 
 
+def _validate_state(state: dict) -> dict:
+    if not isinstance(state, dict):
+        raise UAOError("État UAO invalide.")
+    for key in ("source", "output"):
+        if key not in state:
+            continue
+        value = state[key]
+        if not isinstance(value, str) or not value.strip():
+            raise UAOError(f"Chemin {key} invalide dans la configuration.")
+        candidate = Path(value)
+        if not candidate.is_absolute() or "\\x00" in value:
+            raise UAOError(f"Le chemin {key} doit être absolu et valide.")
+    return state
+
+
 def load_state() -> dict:
-    return read_private_json(STATE_FILE)
+    return _validate_state(read_private_json(STATE_FILE))
 
 
 def save_state(state: dict) -> None:
-    write_private_json(STATE_FILE, state)
+    write_private_json(STATE_FILE, _validate_state(state))
 
 
 def resolve_existing_directory(value: str) -> Path:

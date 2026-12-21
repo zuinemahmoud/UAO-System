@@ -25,6 +25,53 @@ class TestUAOFoundation(unittest.TestCase):
         self.assertIn("select", COMMANDS)
         self.assertIn("output", COMMANDS)
 
+    def test_state_rejects_non_string_paths(self):
+        with self.assertRaises(UAOError):
+            from uao.core import _validate_state
+            _validate_state({"source": 123})
+
+    def test_state_rejects_relative_paths(self):
+        with self.assertRaises(UAOError):
+            from uao.core import _validate_state
+            _validate_state({"source": "relative/audio"})
+
+    def test_private_config_rejects_non_object_json(self):
+        with tempfile.TemporaryDirectory() as temp:
+            config = Path(temp) / "private-config"
+            config.mkdir()
+            (config / "state.json").write_text("[]", encoding="utf-8")
+            with patch("uao.core.CONFIG_DIR", config), \
+                 patch("uao.core.STATE_FILE", config / "state.json"):
+                from uao.core import load_state
+                with self.assertRaises(UAOError):
+                    load_state()
+
+    def test_private_config_rejects_symlink(self):
+        with tempfile.TemporaryDirectory() as temp:
+            config = Path(temp) / "private-config"
+            config.mkdir()
+            target = Path(temp) / "outside.json"
+            target.write_text("{}", encoding="utf-8")
+            (config / "state.json").symlink_to(target)
+            with patch("uao.core.CONFIG_DIR", config), \
+                 patch("uao.core.STATE_FILE", config / "state.json"):
+                from uao.core import load_state
+                with self.assertRaises(UAOError):
+                    load_state()
+
+    def test_private_config_file_permissions_are_restricted(self):
+        with tempfile.TemporaryDirectory() as temp:
+            config = Path(temp) / "private-config"
+            config.mkdir()
+            state_file = config / "state.json"
+            state_file.write_text("{}", encoding="utf-8")
+            state_file.chmod(0o644)
+            with patch("uao.core.CONFIG_DIR", config), \
+                 patch("uao.core.STATE_FILE", state_file):
+                from uao.core import load_state
+                load_state()
+                self.assertEqual(state_file.stat().st_mode & 0o777, 0o600)
+
     def test_source_and_output_must_be_separate(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
