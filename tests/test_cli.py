@@ -2,10 +2,12 @@ import tempfile
 import unittest
 import wave
 from pathlib import Path
+from unittest.mock import patch
 
 from uao.cli import COMMANDS
 from uao.core import (
     UAOError, analyze_source, find_audio_files, validate_separation,
+    save_state, select_output,
 )
 
 
@@ -32,6 +34,32 @@ class TestUAOFoundation(unittest.TestCase):
             nested.mkdir()
             with self.assertRaises(UAOError):
                 validate_separation(source, nested)
+
+    def test_nested_output_is_rejected_before_directory_creation(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            source = root / "source"
+            source.mkdir()
+            config = root / "private-config"
+
+            with patch("uao.core.CONFIG_DIR", config), \
+                 patch("uao.core.STATE_FILE", config / "state.json"):
+                save_state({"source": str(source)})
+                forbidden = source / "exports"
+
+                with self.assertRaises(UAOError):
+                    select_output(str(forbidden))
+
+                self.assertFalse(forbidden.exists())
+
+    def test_output_resolver_does_not_create_directories(self):
+        from uao.core import resolve_output_directory
+
+        with tempfile.TemporaryDirectory() as temp:
+            target = Path(temp) / "not-created" / "exports"
+            resolved = resolve_output_directory(str(target))
+            self.assertEqual(resolved, target.resolve())
+            self.assertFalse(target.exists())
 
     def test_separate_folders_are_accepted(self):
         with tempfile.TemporaryDirectory() as temp:

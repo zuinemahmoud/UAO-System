@@ -88,17 +88,16 @@ def resolve_existing_directory(value: str) -> Path:
 
 
 def resolve_output_directory(value: str) -> Path:
+    """Resolve and validate a destination without creating it."""
     raw = Path(value).expanduser()
     if raw.is_symlink():
         raise UAOError("La destination ne peut pas être un lien symbolique.")
     try:
         path = raw.resolve(strict=False)
-        path.mkdir(parents=True, exist_ok=True)
-        path = path.resolve(strict=True)
     except OSError as exc:
-        raise UAOError(f"Impossible de créer la destination: {exc}") from exc
-    if not path.is_dir():
-        raise UAOError("La destination n'est pas un dossier.")
+        raise UAOError(f"Destination invalide: {exc}") from exc
+    if path.exists() and not path.is_dir():
+        raise UAOError("La destination existe mais n'est pas un dossier.")
     return path
 
 
@@ -127,6 +126,13 @@ def select_output(value: str) -> Path:
         raise UAOError("Choisis d'abord un dossier source avec: select CHEMIN")
     source = resolve_existing_directory(source_value)
     output = resolve_output_directory(value)
+    # Crucial: reject nested paths before creating anything on disk.
+    validate_separation(source, output)
+    try:
+        output.mkdir(parents=True, exist_ok=True)
+        output = output.resolve(strict=True)
+    except OSError as exc:
+        raise UAOError(f"Impossible de créer la destination: {exc}") from exc
     validate_separation(source, output)
     state["output"] = str(output)
     save_state(state)

@@ -22,7 +22,7 @@ After installation with `pip install -e .`, use `uao`.
     exit
 
 `select` stores the source folder locally. `output` creates and stores a
-separate destination. Source and output cannot be identical or nested.
+separate destination. Source and output cannot be identical or nested. Destination paths are validated before directory creation, so a rejected path cannot create folders inside the originals.
 
 `analyze` inventories supported audio files, calculates SHA-256 hashes and
 reads basic WAV properties. It is read-only and does not create or alter

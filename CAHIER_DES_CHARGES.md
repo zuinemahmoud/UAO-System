@@ -29,7 +29,7 @@ information. Profiles and path state remain local under
 
 ## 5. Folder and audio integrity
 Originals are read-only. Source and output must not be identical or nested.
-Never overwrite an existing master. Detect collisions before processing.
+Never overwrite an existing master. Detect collisions before processing. Validate destination paths before creating directories; rejected nested paths must leave the source tree unchanged.
 A failed track must be reported without blocking unrelated tracks.
 Tests use synthetic audio only.
 

@@ -5,6 +5,8 @@
 - [x] Private local configuration with atomic writes.
 - [x] Source and output folder selection.
 - [x] Reject identical or nested source/output folders.
+- [x] Reject nested output before creating any destination directory.
+- [x] Resolve output paths without filesystem side effects.
 - [x] Read-only audio inventory.
 - [x] SHA-256 calculation.
 - [x] Basic WAV properties via Python standard library.
