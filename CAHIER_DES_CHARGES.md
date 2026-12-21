@@ -1,224 +1,367 @@
-# UAO SYSTEM — PRODUCT REQUIREMENTS & CONSOLIDATED SPECIFICATION
+# UAO SYSTEM — CAHIER DES CHARGES COMPLET
 
-**Product:** UAO System — Universal Audio Engine
-**Status:** Product design consolidated; implementation in progress.
-**Source of truth:** this repository, branch `main`.
-**MFTH relationship:** MFTH is a separate project and technical reference. Its identity, credentials, private data and production files are never imposed on UAO.
+**Produit :** UAO System — Universal Audio Engine  
+**Dépôt de référence :** `zuinemahmoud/UAO-System`, branche `main`  
+**Données utilisateur :** `~/UAO-DATA/`  
+**Configuration privée :** `~/.config/uao-system/`  
+**Plateforme prioritaire :** Android / Termux, puis Linux  
+**Langue de référence des documents :** français  
+**Statut :** développement progressif ; seules les fonctions testées et intégrées sont annoncées comme disponibles.
 
-## 1. Product vision
+---
 
-UAO is a local-first, modular audio application for artists, producers, studios and labels. Its normal use must be selection-based, not command-based:
+## 1. Vision et objectif
 
-1. Start UAO.
-2. Open the Music Library.
-3. Search or browse tracks.
-4. Select one track or a batch.
-5. Choose an action from the contextual menu.
-6. Review the operation and confirm.
-7. UAO executes, verifies, reports and preserves the original.
+UAO est un système audio universel, local-first, modulaire et extensible destiné aux artistes, producteurs, studios et labels. Il doit réunir dans une seule application une bibliothèque musicale, des outils d'analyse, de nettoyage, de mastering, d'amélioration, de comparaison, de métadonnées, d'identification et d'export.
 
-Typing commands remains an advanced/automation interface. It is not the primary user experience.
+L'expérience normale doit être pilotée par sélection et menus, pas par une succession de commandes techniques :
 
-**Core rule: select, choose, confirm, execute.** Routine work must not require command syntax.
+**Démarrer → Bibliothèque → Rechercher / parcourir → Sélectionner → Choisir un module → Examiner les paramètres → Confirmer → Exécuter → Vérifier → Consulter le résultat.**
 
-## 2. Product principles
+La CLI avancée reste disponible pour automatisation, diagnostics et opérations expertes. Elle ne doit pas devenir l'expérience principale.
 
-- Local-first processing; no automatic upload or cloud processing.
-- One application, one orchestrator, independent modules.
-- Original audio is never overwritten, moved, renamed or deleted by processing.
-- No DSP or optional operation is silently applied.
-- Missing measurements remain unknown; never guess technical values.
-- One failed track must not stop unrelated tracks in a batch.
-- Every job is traceable through private local history.
-- UAO must not impose MFTH identity or legal metadata.
-- Termux and modest Android devices are first-class targets.
-- Planned features must never be described as implemented before code and tests prove them.
+## 2. Principes non négociables
 
-## 3. Startup, library and selection workflow
+1. **Originaux intouchables :** aucun module ne supprime, déplace, renomme ou écrase une source.
+2. **Aucune action cachée :** aucun DSP, tag, watermark, conversion ou upload sans choix explicite et confirmation.
+3. **Vérification réelle :** aucune réussite annoncée avant contrôle du résultat réellement produit.
+4. **Incertitude explicite :** mesure absente = « non mesuré » ; aucune valeur inventée.
+5. **Isolation des erreurs :** l'échec d'une piste ne bloque pas les autres pistes d'un lot.
+6. **Traçabilité :** chaque opération produit un rapport privé exploitable.
+7. **Séparation des rôles :** interface, orchestrateur, modules, adaptateurs audio et stockage ne se mélangent pas.
+8. **Local-first :** aucun audio ni rapport privé n'est envoyé automatiquement vers un service distant.
+9. **Compatibilité modeste :** fonctionnement léger sur Android/Termux et matériel limité.
+10. **Documentation vivante :** toute décision validée, modification, correction, test ou limite doit être inscrite dans le cahier des charges et dans `AI_CONTEXT.md` au cours de la même livraison.
+11. **Vérité d'implémentation :** prévu, en cours, intégré, testé et publié sont cinq états différents.
+12. **Git sous contrôle du propriétaire :** les IA peuvent lire, analyser et préparer des propositions ; seul le propriétaire autorise et exécute les commandes Git de publication depuis son Termux.
 
-### 3.1 Default startup
+## 3. Gouvernance, dépôts et collaboration IA
 
-The default launch opens the **Music Library**, not a command prompt. Main navigation:
+### 3.1 Dépôts séparés
 
-1. Music Library
-2. Recent tracks / projects
-3. Batch operations
-4. Presets and preferences
-5. Reports and history
-6. Module status / dependencies
-7. Help
-8. Exit
+- `zuinemahmoud/UAO-System` : nouveau produit universel, source de vérité UAO = branche `main`.
+- `zuinemahmoud/MFTH` : projet MFTH indépendant, patrimoine technique et référence de migration.
+- Le code, les réglages, les clés, l'identité, les données de production et les masters MFTH ne doivent pas être déplacés ou modifiés par le travail UAO.
 
-First launch creates the data folders and guides the user to accept the default music folder or register another folder. It never moves or copies existing audio automatically.
+### 3.2 Autorité et publication
 
-### 3.2 Data folders
+- Le propriétaire est le seul à autoriser et exécuter les commits et pushes depuis Termux.
+- ChatGPT, Gemini, DeepSeek et toute autre IA travaillent en lecture seule sur les dépôts distants.
+- Les IA peuvent examiner les sources, proposer des patches, écrire des tests et préparer des fichiers à intégrer.
+- Aucune IA ne reçoit de jeton GitHub en écriture et aucune IA ne pousse directement sur `main`.
+- Ne jamais affirmer qu'un dépôt est verrouillé aux collaborateurs ou applications sans audit effectif des permissions GitHub.
+- Ne jamais modifier les collaborateurs, droits, protections de branche ou visibilité sans autorisation explicite.
+- GitHub `main` est la source de vérité ; les copies Termux sont synchronisées depuis `main`.
 
-Default data root: `~/UAO-DATA/`, strictly outside the Git repository.
+### 3.3 Collaboration entre IA
 
-- `MUSIC/` — dedicated music library scanned by default.
-- `OUTPUT/` — generated files grouped by module/project.
-- `REFERENCES/` — optional reference tracks, read-only.
-- `REPORTS/` — private job reports.
-- `TEMP/` — isolated temporary workspaces.
+Chaque mission déléguée doit préciser : périmètre, fichiers concernés, interfaces attendues, dépendances, règles de sécurité, tests obligatoires, livrables et interdiction de pousser sur `main`. Les propositions reçues sont auditées avant intégration. Éviter les modifications concurrentes et les doublons. Un seul agent coordonne l'intégration.
 
-Private configuration stays under `~/.config/uao-system/` (profile, preferences, library roots and state). These are defaults, not hard-coded restrictions. The user may register existing folders as additional roots. UAO must not scan the whole phone by default. Android shared-storage access is optional and explained if permission is missing.
+## 4. Documentation obligatoire et mémoire de projet
 
-### 3.3 Search and selection
+Deux documents sont obligatoires et complémentaires :
 
-Search by filename/title, artist, album, format and available metadata. Scan recursively only within configured roots. Support natural sorting, pagination and large libraries without loading audio into memory. Show available information: title/file name, artist/album, format, duration, sample rate and channels. Distinguish missing metadata from unknown technical data. Support one track, multiple tracks, filtered results or an album/folder selection. Duplicate detection may warn using size/hash but must never delete or merge automatically.
+- `CAHIER_DES_CHARGES.md` : référence complète et détaillée du produit, architecture, modules, décisions, migration MFTH, sécurité, tests, phases et état réel.
+- `AI_CONTEXT.md` : mémoire opérationnelle courte destinée à toute IA. Elle résume le projet depuis le début, les règles absolues, le dernier état connu, les décisions et la prochaine action.
 
-### 3.4 Contextual action menu
+**Règle de début de session :** toute IA ou tout intervenant doit lire `AI_CONTEXT.md` en premier, puis consulter dans le cahier des charges les sections pertinentes et vérifier le dernier état GitHub (`main`, commits, fichiers et tests) avant de proposer ou modifier quoi que ce soit. Ne jamais demander au propriétaire de répéter une information déjà documentée.
 
-After selection, show applicable actions:
+**Règle de fin de tâche :** mettre à jour les deux documents avant de considérer une tâche terminée. Ajouter une entrée datée au journal du cahier des charges et actualiser le résumé opérationnel dans `AI_CONTEXT.md`. Documenter aussi les échecs, limites, tests non effectués et éléments en attente. Ne pas prétendre que la documentation est publiée tant que le propriétaire n'a pas exécuté le push et que GitHub n'a pas été vérifié.
+
+## 5. Expérience utilisateur et bibliothèque
+
+### 5.1 Démarrage et navigation
+
+Au lancement, ouvrir la Music Library. Navigation cible :
+
+1. Bibliothèque musicale
+2. Récents / projets
+3. Opérations par lot
+4. Presets et préférences
+5. Rapports et historique
+6. État des modules et dépendances
+7. Aide
+8. Quitter
+
+Premier lancement : créer les dossiers de données, expliquer les choix et proposer le dossier musical par défaut. Ne jamais importer, déplacer ou copier automatiquement les fichiers audio.
+
+### 5.2 Dossiers
+
+Le dépôt et les données utilisateur sont séparés.
+
+`~/UAO-System/` : code et Git uniquement.
+
+`~/UAO-DATA/` :
+- `MUSIC/` : bibliothèque par défaut.
+- `OUTPUT/` : résultats générés, organisés par module/projet.
+- `REFERENCES/` : références audio en lecture seule.
+- `REPORTS/` : rapports privés.
+- `TEMP/` : espaces temporaires isolés.
+
+`~/.config/uao-system/` :
+- `profile.json`
+- `settings.json`
+- `library.json`
+- `state.json`
+
+Ne scanner que les racines configurées. Ne jamais scanner tout le téléphone par défaut. L'accès Android partagé est facultatif et doit être expliqué.
+
+### 5.3 Recherche et sélection
+
+Recherche par nom/titre, artiste, album, format et métadonnées disponibles. Parcours récursif limité aux racines configurées, tri naturel, pagination et grandes bibliothèques sans charger les fichiers audio en mémoire. Sélection d'une piste, plusieurs pistes, d'un dossier, d'un album ou d'un résultat filtré. Les doublons peuvent déclencher un avertissement par taille/hash mais ne sont jamais supprimés automatiquement.
+
+### 5.4 Menu contextuel cible
 
 - Analyze
-- Clean
+- Cleaning
 - Master
 - Enhance
-- Compare versions
-- Edit metadata / artwork
-- Fingerprint / identify
-- Add or verify watermark
-- Export / convert
-- View history / report
+- Compare
+- Metadata / Artwork
+- Fingerprint / Identify
+- Watermark
+- Export / Convert
+- History / Reports
 
-Unavailable modules remain visible but disabled with the missing dependency/prerequisite explained. Every write-producing action shows a plan, parameters and destination before confirmation. No destructive or overwrite-style action is offered.
+Les modules indisponibles restent identifiables comme en développement, avec leurs dépendances et leur état réel. Chaque action qui écrit un fichier affiche paramètres, destination et plan avant confirmation.
 
-### 3.5 Progress and results
+## 6. Architecture logicielle
 
-Show selected tracks, module, current stage, genuine progress, warnings, skipped operations, output destination, verification and before/after measurements where relevant. Do not invent percentages. Per-track failures are isolated and included in the batch summary.
+Couches :
 
-## 4. Architecture
+1. Présentation : CLI interactive, navigation clavier, recherche, progression et résultats.
+2. Orchestrateur : validation, planification, confirmation, isolation des erreurs.
+3. Bibliothèque : index, recherche, sélection et identité des sources.
+4. Modules : Analyze, Cleaning, Master, Enhance, Compare, Metadata, Fingerprint, Watermark, Export.
+5. Adaptateurs : FFmpeg, FFprobe, Mutagen, Chromaprint/fpcalc, audiowmark et outils optionnels.
+6. Sécurité/stockage : chemins, hash, collision, atomicité, permissions, verrouillage et récupération.
+7. Historique/rapports : état privé, paramètres, outils, résultats et vérifications.
 
-### 4.1 Layers
+Les modules utilisent des contrats request/result documentés. Ils n'importent pas les détails internes d'autres modules et ne déclenchent pas silencieusement une autre opération.
 
-1. Presentation: interactive CLI menus, keyboard navigation, search, progress and reports.
-2. Application orchestrator: resolve selections, validate requests, schedule modules and isolate failures.
-3. Library service: indexing, search, metadata cache and source identity.
-4. Module layer: Analyze, Cleaning, Master, Enhance, Compare, Metadata/Artwork, Fingerprint, Watermark and Export.
-5. Audio adapters: FFmpeg/FFprobe and optional specialist tools, detected at runtime.
-6. Safety/storage: path validation, hashes, collision protection, atomic writes, locks and recovery.
-7. History/report: private operation records and reproducible settings.
+### 6.1 Contrat d'un module
 
-Modules communicate through documented request/result models. They must not import each other's private implementation or silently chain into another module.
+Chaque module déclare :
+- nom, version et état ;
+- formats supportés ;
+- dépendances et capacités détectées ;
+- mode lecture seule ou écriture ;
+- validation des entrées ;
+- paramètres et valeurs par défaut ;
+- règles de destination et de collision ;
+- opérations DSP éventuelles ;
+- critères de vérification ;
+- avertissements et codes d'erreur ;
+- tests synthétiques et tests d'intégration.
 
-### 4.2 Standard module contract
+### 6.2 Cycle de vie d'un travail
 
-Every module declares its name/version, supported formats, dependencies, read/write behavior, input validation, parameters/defaults, output rules, verification criteria, warnings/failure codes and tests. Tests use synthetic audio only.
+Résoudre la sélection → capturer l'identité source → vérifier les dépendances, chemins et espace → afficher le plan → demander confirmation → exécuter dans un espace isolé → vérifier la source et la sortie → finaliser atomiquement vers une destination sans collision → écrire l'historique privé → nettoyer le temporaire.
 
-### 4.3 Job lifecycle
+Si la source change pendant le traitement, invalider le résultat de cette piste. Ne jamais écrire dans le chemin source ni écraser une sortie existante.
 
-Resolve selected files -> capture source identity -> validate dependencies/paths/space -> show plan -> obtain confirmation -> execute in isolated workspace -> verify output and source identity -> atomically finalize collision-free output -> write private history/report -> clean temporary files.
+## 7. État réel du produit UAO
 
-If the source changes during processing, invalidate that track. Never write to the source path or overwrite an existing output.
+État de référence constaté sur le dépôt au 21 décembre 2026, à revalider à chaque session :
 
-## 5. Module requirements
+- Base Python légère (Python >= 3.10), packaging et point d'entrée CLI.
+- Configuration privée locale, validation de profil et permissions restrictives.
+- Séparation source/destination et validation des chemins.
+- Structure de données locale.
+- Inventaire audio en lecture seule, recherche et sélection de base.
+- Registre des modules et orchestrateur avec confirmation.
+- Rapports JSON privés.
+- Analyze : FFprobe si disponible, mesure EBU R128 via FFmpeg, repli WAV standard library, SHA-256 et détection de changement source.
+- Compare : exactement deux fichiers, référence puis candidat, comparaison technique et EBU R128, hash et deltas candidat moins référence ; lecture seule.
+- Dernier commit connu avant publication de cette documentation : `64bbd37` — `Add read-only audio comparison module`.
+- Dernier test connu : 40 tests réussis ; statut Git `main...origin/main` propre après publication de Compare.
 
-### 5.1 Music Library
+Non intégré / ne pas annoncer disponible :
+- Cleaning
+- Mastering
+- Enhance
+- Metadata / Artwork
+- Fingerprint
+- Watermark
+- Export
+- Interface bibliothèque complète et navigation cible entièrement finalisée.
 
-Discovery/search/selection only; no audio processing. Configured roots, incremental index, natural sort, pagination, multi-selection, duplicate warnings and safe index rebuild. Acceptance: fresh launch finds tracks in the configured MUSIC folder and presents selectable results without requiring a command.
+La présence d'un nom dans le menu ou dans le registre ne signifie pas que le module est opérationnel. Revalider par le code et les tests actuels.
 
-### 5.2 Analyze
+## 8. Modules — exigences détaillées
 
-Read-only. Report container/codec, duration, sample rate, channel count/layout, bit depth/sample format when exposed, bitrate where meaningful, integrated LUFS, LRA, true peak, decode errors and supported diagnostics. FFprobe is the primary metadata adapter; FFmpeg EBU R128 is used for loudness when available. Never guess unavailable values. Targets: WAV, FLAC, MP3, M4A/AAC, AIFF/AIF, OGG/Vorbis and Opus, subject to runtime decoder support.
+### 8.1 Analyze
 
-### 5.3 Cleaning
+Lecture seule. Rapporter conteneur/codec, durée, fréquence, canaux/layout, profondeur/format d'échantillon si exposés, débit si pertinent, LUFS intégré, LRA, true peak, erreurs de décodage et diagnostics disponibles. FFprobe pour les propriétés ; FFmpeg EBU R128 pour les mesures. Valeurs indisponibles = null / « non mesuré ». Formats ciblés : WAV, FLAC, MP3, M4A/AAC, AIFF/AIF, OGG et Opus, selon capacités runtime.
 
-Separate from Enhance and Master. Analyze first, show detected issues and proposed corrections, let the user select each operation, and never apply unselected DSP. Potential independently implemented operations: click/pop removal, DC offset correction, silence trim, channel repair, noise reduction and de-clicking. Always render to a new output and verify it.
+### 8.2 Cleaning
 
-### 5.4 Mastering
+Distinct de Enhance et Master. Analyser d'abord, afficher les problèmes détectés et les corrections possibles, puis laisser l'utilisateur sélectionner chaque opération. Pistes possibles, indépendantes : clics/pops, DC offset, silence, réparation de canaux, réduction de bruit, de-click. Rendu vers un nouveau fichier et vérification. Aucun nettoyage automatique caché.
 
-Independent configurable module. Explicit target profile, separate measurement/render stages, visible DSP chain and parameters, final LUFS/true-peak verification, collision-safe output. No silent EQ, multiband compression, saturation, exciter, stereo widening or limiting. Album consistency analysis is optional. MFTH chains are named opt-in presets only after audit and approval.
+### 8.3 Mastering — migration prioritaire MFTH
 
-### 5.5 Enhance
+Le module Master UAO doit réutiliser le travail de mastering déjà réalisé dans **MFTH Audio Engine V9**. Il ne faut pas recommencer la conception du moteur depuis zéro, ni substituer une chaîne théorique générique au moteur existant.
 
-Separate creative/technical module, not a synonym for Cleaning or Mastering. Every effect is optional, explained and independently testable. No silent DSP.
+Référence technique principale de migration :
+- dépôt `zuinemahmoud/MFTH`, branche `main` ;
+- fichier `mfth-v9.py` : moteur V9 historique, à auditer et porter ;
+- `MFTH_AUDIO_ENGINE.py` : moteur MFTH central présent dans le dépôt ; son rôle/version et relation avec V9 doivent être vérifiés dans le code et l'historique Git avant sélection de fonctions ;
+- V10 est une version ultérieure/historique distincte. Elle n'est pas le point de départ demandé pour le module UAO. Ne pas imposer V10 ni fusionner ses traitements avec V9.
 
-### 5.6 Compare
+Travail exigé :
+1. Lire `AI_CONTEXT.md` UAO et ce cahier avant toute intervention.
+2. Récupérer depuis GitHub la version exacte V9 et son historique utile.
+3. Cartographier les fonctions, paramètres, filtres, mesures, dépendances, validations, sorties, transactions et effets de bord.
+4. Distinguer le cœur DSP réellement utilisé des fonctions MFTH spécifiques : identité, chemins Android MFTH, IDs, registres, clés, watermark, fingerprints, tags fixes, organisation de production.
+5. Porter le moteur V9 dans une architecture UAO propre sans modifier le dépôt MFTH.
+6. Préserver la chaîne DSP V9 lors du premier portage ; aucune modification sonore ne doit être faite sans comparaison, preuve et validation explicite.
+7. Adapter les chemins, profils, noms, rapports et paramètres à UAO ; ne pas imposer l'identité MFTH.
+8. Ajouter tests synthétiques, tests de non-régression, tests FFmpeg/FFprobe et contrôles d'intégrité source/sortie.
+9. Mesurer le fichier réellement rendu, pas seulement les paramètres demandés.
+10. Documenter exactement toute divergence entre MFTH V9 et le port UAO.
 
-Read-only comparison of exactly two selected files, in reference-then-candidate order. The current implementation compares available duration, sample rate, channels, bit depth, bitrate, integrated LUFS, LRA, true peak, container, codec, channel layout and sample format; it also reports SHA-256 identity. Numeric deltas are candidate minus reference. Missing values remain null and generate warnings. No waveform/spectral analysis, A/B playback or subjective quality score is claimed.
+Le moteur doit séparer : analyse d'entrée, DSP, rendu, mesure post-rendu, correction/itération si la logique V9 le prévoit, encodage, vérification d'intégrité, rapport et finalisation atomique. Les profils et cibles doivent être explicites et configurables. Les valeurs MFTH ne deviennent jamais des valeurs universelles par défaut.
 
-### 5.7 Metadata and artwork
+**Protection absolue :** originaux immuables, aucune sortie écrasée, espace temporaire isolé, hash source avant/après, échec explicite, pas de faux SUCCESS. Les fonctions annexes MFTH ne sont portées que dans leurs modules UAO dédiés après audit.
 
-Display existing tags first. User chooses fields to edit. Preserve unrelated tags by default. Artwork matches are suggestions and require confirmation. Never invent artist, label, publisher, copyright, release date or rights. Write a new copy, read back tags/artwork and verify.
+### 8.4 Enhance
 
-### 5.8 Fingerprint and identification
+Module créatif/technique distinct. Chaque effet est facultatif, expliqué, sélectionnable et testable. Aucun DSP implicite.
 
-Chromaprint/fpcalc adapter when installed. Fingerprints and service responses are private by default. Online identification is optional and requires consent. Lookup failure must not alter audio or block other modules.
+### 8.5 Compare
 
-### 5.9 Watermark
+Lecture seule, exactement deux fichiers, ordre référence puis candidat. Compare les valeurs disponibles : durée, fréquence, canaux, profondeur, débit, LUFS, LRA, true peak, conteneur, codec, layout et format d'échantillon. Deltas = candidat moins référence. Valeurs absentes conservées comme inconnues avec avertissements. Aucun score artistique ou jugement subjectif.
 
-Optional watermarking and verification via a supported tool such as audiowmark. Keys remain local/private and are never created or replaced without explicit authorization. Verification must not be inferred from process exit code alone. A watermark is not legal proof or copyright registration.
+### 8.6 Metadata / Artwork
 
-### 5.10 Export and conversion
+Afficher les tags existants avant modification. L'utilisateur sélectionne les champs. Préserver les champs non concernés. Proposer les pochettes comme suggestions à confirmer. Ne jamais inventer artiste, label, éditeur, copyright, date ou droits. Écrire une nouvelle copie, relire tags et artwork et vérifier.
 
-Explicit format, bit depth, sample rate, channel and bitrate choices. Explain lossy conversion and upsampling limitations. Verify output properties; never imply that conversion restores information lost in a lossy source.
+### 8.7 Fingerprint / identification
 
-### 5.11 Reports and history
+Adaptateur Chromaprint/fpcalc si installé. Empreintes et réponses de services privées par défaut. Identification en ligne facultative et soumise au consentement. Une recherche échouée ne modifie pas l'audio et ne bloque pas les autres modules.
 
-Private records include timestamp, module/version, source hash/properties, selected settings, tool versions, outputs/hashes, verification, warnings and errors. Reports stay local by default. Public-safe diagnostics require explicit review and exclude personal paths, audio, keys, fingerprints and profile fields.
+### 8.8 Watermark
 
-## 6. MFTH Audio Engine — consolidated migration reference
+Ajout et vérification facultatifs via un outil pris en charge tel qu'audiowmark. Les clés restent locales, privées, jamais créées/remplacées sans autorisation explicite. Ne pas déduire la vérification du seul code retour. Un watermark n'est pas une preuve légale ni un dépôt de copyright.
 
-MFTH remains separate. The public MFTH README and historical V7.6/V10 source were inspected for this design; code is not copied wholesale.
+### 8.9 Export / conversion
 
-### 6.1 Reusable engineering patterns
+Choix explicite du format, profondeur, fréquence, canaux et débit. Expliquer les limites du lossy et de l'upsampling. Vérifier les propriétés finales ; ne jamais prétendre récupérer l'information perdue.
 
-- local-first automation and immutable originals;
-- per-track failure isolation and processing records;
-- FFprobe technical inspection;
-- FFmpeg EBU R128 loudness/true-peak measurement;
-- iterative loudness correction with final measurement;
-- FLAC 24-bit/48 kHz master and optional streaming deliverables (e.g. -14 LUFS) / MP3 320 kbps;
-- SHA-256 source identity and collision-free names;
-- Chromaprint fingerprints;
-- watermark add-and-verify;
-- metadata write/read-back verification and artwork matching;
-- unique IDs, registries and album-level consistency checks;
-- explicit dependency checks and temporary workspaces.
+### 8.10 Rapports / historique
 
-### 6.2 MFTH-specific behavior that must not become universal
+Rapport privé : date, module/version, hash et propriétés source, paramètres sélectionnés, versions des outils, sorties/hashes, vérifications, avertissements, erreurs et statut. Les rapports restent locaux par défaut. Les diagnostics publics doivent être explicitement demandés et expurgés de chemins personnels, profils, audio, clés, tokens, fingerprints et données privées.
 
-Artist/studio identity (Mahmoud Zuine, MFTH Studio, Made in Morocco, MUSIC FROM THE HEART), MFTH IDs, key files, payload construction, private registries, tag-cleaning policy, singles/albums folder conventions, fixed legal metadata, and fixed loudness/DSP settings. UAO identity and legal metadata always come from the current user's profile or explicit project choices.
+## 9. Référence de migration MFTH — patrimoine technique
 
-### 6.3 DSP preservation
+MFTH est un projet séparé et une source technique. UAO doit en extraire les éléments utiles, pas copier l'application complète ni son identité.
 
-The following is a protected historical MFTH reference, not a universal UAO default:
+### 9.1 À auditer et réutiliser si validé
 
-`highpass=f=24,acompressor=threshold=0.85:ratio=1.15:attack=25:release=180,loudnorm=I=-13:TP=-1.15:LRA=11:linear=true`
+- FFprobe pour propriétés et validation des flux audio.
+- FFmpeg pour mesure EBU R128, rendu et vérification de décodage.
+- Chaîne DSP et logique de mastering de V9, conservées à l'identique au premier port.
+- Corrections de loudness en passes mesurées, si présentes et validées dans V9.
+- Contrôle True Peak / LUFS / LRA après rendu.
+- Production FLAC 24 bits / 48 kHz si c'est la sortie V9 vérifiée.
+- SHA-256, détection de doublons, noms sans collision.
+- Espaces temporaires, écritures atomiques, locks, registres d'état et isolation par piste.
+- Vérification de tags et artwork, fingerprints et watermark uniquement comme modules séparés et après audit.
 
-MFTH V7.6 and V10 contain materially different multiband, mid/side, EQ, exciter, stereo and limiting chains. Keep them as separate historical references; never merge them into an undocumented chain or apply by default.
+### 9.2 Ne jamais universaliser
 
-### 6.4 Migration gate
+Identité Mahmoud Zuine / MFTH Studio / Made in Morocco / MUSIC FROM THE HEART, IDs MFTH, clés, payloads, registres, chemins `/storage/emulated/0/MFTH`, structure Singles/Albums, tags légaux fixes, profils et cibles de mastering MFTH. Les valeurs doivent provenir du profil/projet UAO et d'un choix explicite.
 
-Before porting any MFTH helper or chain: identify exact source version/purpose; inspect dependencies and side effects; document input/output assumptions; create synthetic fixtures; compare measurements and source hashes; record limitations; expose only as opt-in UAO module/preset after review. Do not modify MFTH repository. Never copy private audio, keys, payloads or registries.
+### 9.3 DSP protégé
 
-## 7. Security and integrity
+Ne pas fusionner des chaînes provenant de versions différentes. Ne pas modifier EQ, compression, multibande, Mid/Side, exciter, widening, limiter ou loudness target sans audit comparatif. Toute amélioration doit fournir : chaîne exacte, raison, fichiers synthétiques, mesures avant/après, écoute/validation humaine si nécessaire, et preuve de non-dégradation. Un gain de volume seul n'est pas une amélioration.
 
-Private config under `~/.config/uao-system/`, owner-only permissions and atomic writes. Reject symlinked/malformed config. Source/output trees cannot overlap. No overwrites. Hash before/after. Isolated temporary workspaces. Invoke external processes with argument arrays, bounded logs and timeouts. Never commit secrets, tokens, audio, reports, personal profile or private fingerprint data.
+## 10. Sécurité et qualité technique
 
-## 8. Compatibility
+- Configuration privée sous `~/.config/uao-system/`, permissions owner-only, écritures atomiques.
+- Rejeter les symlinks et configurations malformées.
+- Racines source et destination séparées et non imbriquées.
+- Hash source avant/après toute écriture.
+- Sorties uniques, pas d'écrasement.
+- Espaces temporaires isolés et nettoyés après succès/échec.
+- Appels externes sous forme de listes d'arguments, jamais shell construit depuis l'entrée utilisateur.
+- Timeouts et sorties de logs bornées.
+- Secrets, tokens, audio, rapports privés, profil, clés et empreintes privées exclus de Git.
+- Tests sur audio synthétique uniquement ; jamais utiliser les masters réels comme fixtures.
+- Tests de non-régression après chaque module.
+- Mode monochrome, `NO_COLOR` et redimensionnement terminal gérés.
+- Une interruption ne doit pas laisser de sortie faussement validée.
 
-Python 3.10+ lightweight core. FFmpeg/FFprobe are primary audio adapters. Optional tools: fpcalc/Chromaprint, audiowmark, Mutagen and specialist analysis libraries. Dependency detection is per module; missing watermark support must not disable the library or analysis. Termux is supported; monochrome terminal fallback required.
+## 11. Compatibilité et dépendances
 
-## 9. Delivery phases
+Cœur Python >= 3.10, léger et sans dépendance obligatoire si possible. FFmpeg/FFprobe comme adaptateurs principaux. Outils optionnels : Mutagen, fpcalc/Chromaprint, audiowmark et bibliothèques DSP spécialisées. Détection des dépendances par module : l'absence de watermark ne doit pas désactiver Analyze ou Library. Termux est une cible de première classe.
 
-A. Product design: workflow, folders, module contracts and MFTH migration map.
-B. App foundation: library, search, selection, contextual menus, module registry, orchestrator, history.
-C. Analysis: FFprobe formats, LUFS/LRA/true peak, failure isolation, reports.
-D. Processing: Cleaning, Master, Enhance, Compare, Metadata/Artwork, Fingerprint, Watermark, Export.
-E. Validation: module/integration/regression/safety/Termux usability tests and release.
+## 12. Tests et critères d'acceptation
 
-UAO is not complete until all required modules work, routine use is possible without command typing, safety tests pass and docs match code.
+- Tests unitaires isolés, données synthétiques.
+- Tests de chemins, symlinks, permissions, collisions, écritures atomiques.
+- Vérification du hash source avant/après.
+- Tests de panne et d'interruption.
+- Tests avec dépendances présentes et absentes.
+- Tests d'intégration FFmpeg/FFprobe sur fichiers synthétiques.
+- Mesure post-rendu sur le fichier final.
+- Vérification FLAC (codec, fréquence, profondeur, canaux, durée, intégrité).
+- Tests de lots avec échec isolé.
+- Tests CLI et navigation sans couleur / `NO_COLOR`.
+- Tests de non-régression Analyze et Compare après intégration de Master.
+- Toute fonction est « disponible » seulement après tests appropriés et documentation alignée.
 
-## 10. Truthful implementation baseline (2026-12-21)
+## 13. Phases de développement
 
-Implemented: Python package/CLI foundation; private configuration/profile validation; source/output separation; read-only library inventory, search and selection; module registry and confirmed orchestrator; private JSON reports; FFprobe metadata adapter; FFmpeg EBU R128 loudness measurement (integrated LUFS, LRA and true peak); WAV standard-library fallback; SHA-256 and source-change detection. The terminal interface remains keyboard-driven.
+1. Gouvernance, documentation, architecture et diagnostics.
+2. Bibliothèque, recherche, sélection et navigation.
+3. Orchestrateur, rapports et historique.
+4. Analyze.
+5. Compare.
+6. Master : portage contrôlé du moteur MFTH V9.
+7. Cleaning.
+8. Metadata / Artwork.
+9. Enhance.
+10. Fingerprint.
+11. Watermark.
+12. Export.
+13. Lots, intégration, sécurité, performance et ergonomie Termux.
 
-Capability fallback: without FFprobe, WAV receives basic metadata and other formats remain hash-only. Without FFmpeg, technical metadata remains available but loudness values are omitted. No audio output is rendered by Analyze.
+L'ordre peut évoluer si une dépendance technique l'impose, mais toute modification doit être justifiée et documentée.
 
-Implemented after the Analyze baseline: Compare is available for exactly two files in reference-then-candidate order. It reports available technical and EBU R128 deltas, format differences, SHA-256 identity and missing-measurement warnings. It is read-only and does not calculate a subjective quality score.
+## 14. Procédure de diagnostic et partage
 
-Not implemented: Cleaning, Mastering, Enhance, Metadata/Artwork, Fingerprint, Watermark and Export. External-tool behavior must still be validated on the target Termux device.
+Le propriétaire peut exécuter un script Termux consolidé qui :
+- vérifie dépôt, branche, commit, état Git, Python, dépendances, structure, tests et fichiers de documentation ;
+- produit un rapport texte daté dans `~/UAO-DATA/REPORTS/` ou un dossier diagnostics dédié ;
+- exclut audio, secrets, tokens, profil, configuration privée, chemins absolus personnels et rapports de production ;
+- effectue une revue de sécurité des données du rapport ;
+- prépare le rapport expurgé pour publication dans le dépôt uniquement après confirmation du propriétaire ;
+- publie avec Git depuis le Termux du propriétaire, jamais depuis une IA.
 
-Baseline before this update: user-confirmed commit `cd75508`, 27 unit tests passed. This update adds 9 analyzer tests; the combined Termux suite must be run before this update is considered fully validated or published.
+Aucun diagnostic public ne doit contenir les sorties de `env`, les fichiers `.env`, tokens, clés, données audio, profil ou contenu privé. Le script de diagnostic doit être non destructif et ne doit pas modifier le moteur audio.
+
+## 15. Journal des décisions et livraisons
+
+Chaque entrée contient date, décision/travail, fichiers touchés, tests, résultat, limites, état Git (commit si vérifié) et prochaine étape. Les deux documentations sont actualisées dans la même livraison.
+
+### 2026-12-21 — État initial consolidé et migration V9 clarifiée
+
+- Dépôt UAO : `zuinemahmoud/UAO-System`, `main`.
+- Dernier commit connu avant la mise à jour documentaire : `64bbd37`, Compare en lecture seule.
+- Dernière suite connue : 40 tests réussis.
+- MFTH est séparé ; le moteur MFTH existe déjà.
+- Correction majeure : Master UAO doit porter le moteur MFTH Audio Engine V9 existant. V10 n'est pas le point de départ. Pas de réécriture depuis zéro.
+- `AI_CONTEXT.md` devient la première lecture obligatoire de chaque IA/session.
+- Le propriétaire seul exécute les commandes Git de publication depuis Termux.
+- Cette livraison documentaire et le diagnostic initial restent à publier et vérifier par le propriétaire.
+
+### À compléter lors de chaque nouvelle tâche
+
+- Date :
+- Décision / changement :
+- Fichiers modifiés :
+- Tests exécutés et résultats :
+- Limites / risques :
+- Commit GitHub vérifié :
+- Prochaine action :
