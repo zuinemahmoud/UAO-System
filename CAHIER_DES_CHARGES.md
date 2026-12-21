@@ -36,7 +36,9 @@ Tests use synthetic audio only.
 ## 6. Current Foundation 0.2
 Implemented: private configuration writes, source selection, destination
 selection, source/output separation checks, audio inventory, SHA-256 and
-basic WAV inspection. `analyze` is read-only. Recursive scanning is opt-in.
+basic WAV inspection. `analyze` is read-only and rejects a hash if file
+metadata changes during reading. Non-WAV formats are inventoried and hashed
+without claiming unsupported technical decoding. Recursive scanning is opt-in.
 Other audio commands remain inactive placeholders.
 
 ## 7. DSP reference and approval

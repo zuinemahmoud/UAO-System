@@ -88,7 +88,37 @@ class TestUAOFoundation(unittest.TestCase):
             self.assertTrue(result["read_only"])
             self.assertEqual(result["audio_files_found"], 1)
             self.assertEqual(result["files"][0]["wav"]["sample_rate"], 44100)
+            self.assertEqual(result["files"][0]["wav"]["compression_type"], "NONE")
+            self.assertEqual(result["files"][0]["wav"]["bit_rate_kbps"], 1411.2)
+            self.assertEqual(result["files"][0]["technical_analysis"], "available")
             self.assertEqual(len(result["files"][0]["sha256"]), 64)
+
+    def test_changed_file_during_hash_is_rejected(self):
+        with tempfile.TemporaryDirectory() as temp:
+            source = Path(temp)
+            audio = source / "changing.mp3"
+            audio.write_bytes(b"original")
+
+            def mutate_during_hash(path):
+                path.write_bytes(b"changed-content-with-a-different-size")
+                return "0" * 64
+
+            with patch("uao.core.sha256_file", side_effect=mutate_during_hash):
+                result = analyze_source(source)
+
+            item = result["files"][0]
+            self.assertIn("error", item)
+            self.assertNotIn("sha256", item)
+            self.assertIn("modifié pendant l'analyse", item["error"])
+
+    def test_non_wav_formats_are_reported_as_hash_only(self):
+        with tempfile.TemporaryDirectory() as temp:
+            source = Path(temp)
+            (source / "sample.flac").write_bytes(b"synthetic-not-decoded")
+            result = analyze_source(source)
+            item = result["files"][0]
+            self.assertEqual(item["technical_analysis"], "hash_only")
+            self.assertEqual(len(item["sha256"]), 64)
 
     def test_recursive_scan_is_optional(self):
         with tempfile.TemporaryDirectory() as temp:

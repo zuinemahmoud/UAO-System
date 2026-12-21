@@ -12,6 +12,9 @@
 - [x] Basic WAV properties via Python standard library.
 - [x] Optional recursive scan.
 - [x] Synthetic WAV test confirms source bytes remain unchanged.
+- [x] Detect file changes during hashing and reject the resulting fingerprint.
+- [x] Distinguish WAV technical analysis from hash-only formats.
+- [x] Report WAV PCM compression and theoretical bitrate.
 
 ## Remaining
 - [ ] Validate setup against malformed and hostile local configuration.

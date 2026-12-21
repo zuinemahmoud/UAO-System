@@ -24,9 +24,11 @@ After installation with `pip install -e .`, use `uao`.
 `select` stores the source folder locally. `output` creates and stores a
 separate destination. Source and output cannot be identical or nested. Destination paths are validated before directory creation, so a rejected path cannot create folders inside the originals.
 
-`analyze` inventories supported audio files, calculates SHA-256 hashes and
-reads basic WAV properties. It is read-only and does not create or alter
-audio files. Recursive scanning is opt-in.
+`analyze` inventories supported audio files and calculates SHA-256 hashes.
+For WAV files it also reads basic PCM properties. Other formats are inventoried
+and hashed, but are not yet decoded technically. UAO checks file metadata before
+and after reading; if a file changes during analysis, its hash is rejected.
+Analysis is read-only. Recursive scanning is opt-in.
 
 ## Not integrated yet
     cleaning, master, enhance, compare, fingerprint,

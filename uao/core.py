@@ -162,40 +162,92 @@ def sha256_file(path: Path) -> str:
 
 
 def inspect_wav(path: Path) -> dict:
+    """Read basic WAV/PCM properties without modifying the source."""
     try:
         with wave.open(str(path), "rb") as audio:
             frames = audio.getnframes()
             rate = audio.getframerate()
+            channels = audio.getnchannels()
+            width = audio.getsampwidth()
             return {
-                "channels": audio.getnchannels(),
+                "wav_readable": True,
+                "channels": channels,
                 "sample_rate": rate,
-                "sample_width_bytes": audio.getsampwidth(),
+                "sample_width_bytes": width,
                 "frames": frames,
                 "duration_seconds": round(frames / rate, 3) if rate else None,
+                "compression_type": audio.getcomptype(),
+                "compression_name": audio.getcompname(),
+                "bit_rate_kbps": round(rate * channels * width * 8 / 1000, 1),
             }
     except (wave.Error, EOFError, OSError):
         return {"wav_readable": False}
 
 
+def _file_signature(info) -> tuple:
+    """Metadata used to detect changes during a read-only analysis."""
+    return (
+        info.st_dev,
+        info.st_ino,
+        info.st_size,
+        info.st_mtime_ns,
+        info.st_ctime_ns,
+    )
+
+
 def analyze_source(source: Path, recursive: bool = False) -> dict:
     files = find_audio_files(source, recursive=recursive)
     results = []
+
     for path in files:
+        relative = str(path.relative_to(source))
         try:
-            info = path.stat()
-            item = {
-                "file": str(path.relative_to(source)),
-                "extension": path.suffix.lower(),
-                "size_bytes": info.st_size,
-                "sha256": sha256_file(path),
-            }
+            if path.is_symlink():
+                results.append({
+                    "file": relative,
+                    "error": "Lien symbolique détecté; fichier ignoré.",
+                })
+                continue
+
+            before = path.stat()
+            digest = sha256_file(path)
+
+            wav_info = None
             if path.suffix.lower() == ".wav":
-                item["wav"] = inspect_wav(path)
+                wav_info = inspect_wav(path)
+
+            after = path.stat()
+            if path.is_symlink() or _file_signature(before) != _file_signature(after):
+                results.append({
+                    "file": relative,
+                    "error": (
+                        "Fichier modifié pendant l'analyse; "
+                        "empreinte SHA-256 non validée."
+                    ),
+                })
+                continue
+
+            item = {
+                "file": relative,
+                "extension": path.suffix.lower(),
+                "size_bytes": after.st_size,
+                "sha256": digest,
+                "technical_analysis": (
+                    "available" if wav_info and wav_info.get("wav_readable")
+                    else "unreadable" if wav_info
+                    else "hash_only"
+                ),
+            }
+
+            if wav_info is not None:
+                item["wav"] = wav_info
+
             results.append(item)
+
         except OSError as exc:
             results.append({
-                "file": str(path.relative_to(source)),
-                "error": str(exc),
+                "file": relative,
+                "error": f"Lecture impossible: {exc}",
             })
 
     return {

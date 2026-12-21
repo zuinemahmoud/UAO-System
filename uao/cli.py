@@ -154,8 +154,12 @@ def command_analyze(arguments):
                     f"    WAV: {wav['channels']} ch | "
                     f"{wav['sample_rate']} Hz | "
                     f"{wav['sample_width_bytes'] * 8}-bit | "
-                    f"{wav['duration_seconds']} s"
+                    f"{wav['duration_seconds']} s | "
+                    f"{wav['compression_name']}"
                 )
+                print(f"    Bitrate PCM théorique: {wav['bit_rate_kbps']} kb/s")
+        elif item.get("technical_analysis") == "hash_only":
+            print("    Décodage technique: non disponible pour ce format actuellement")
     print(paint("\n  [OK] Analysis finished. No audio was modified.\n", "1;32"))
 
 
